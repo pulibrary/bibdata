@@ -1,7 +1,6 @@
 require_relative 'lib/princeton_marc'
 require_relative 'lib/alma_reader'
 require_relative 'lib/solr_deleter'
-require_relative 'lib/access_facet_builder'
 require_relative 'lib/augment_the_subject'
 require_relative 'lib/embargo_date_extractor'
 require_relative 'lib/language_service'
