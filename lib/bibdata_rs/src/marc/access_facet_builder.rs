@@ -37,7 +37,7 @@ fn in_library(record: &Record) -> Option<String> {
 }
 
 fn digitized_in_figgy(record: &Record, cache: Option<&LazyLock<FiggyMmsIdCache>>) -> Option<String> {
-    match figgy_1display(&record, None, |figgy_items, record| {
+    match figgy_1display(&record, cache, |figgy_items, record| {
         figgy_items
             .iter()
             .map(|figgy_item| {
