@@ -1060,9 +1060,7 @@ rust_multi_value_field 'call_number_browse_s'
 rust_multi_value_field 'electronic_portfolio_s'
 
 # Generate access_facet
-each_record do |record, context|
-  rust_multi_value_field 'access_facet'
-end
+rust_multi_value_field 'access_facet'
 
 ########################################################
 # Processing already-extracted fields                  #
