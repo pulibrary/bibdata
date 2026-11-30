@@ -4,6 +4,7 @@ use std::fs;
 pub mod marc_gem;
 
 use super::*;
+use crate::marc::access_facet_builder;
 use crate::marc::call_number::{call_number_labels_for_browse, call_number_labels_for_display};
 use crate::marc::cartography::coverage_display;
 use crate::marc::cartography::geocode_display;
@@ -125,8 +126,9 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
         .ok()
         .and_then(|date| date.maybe_to_string());
 
-    let hash = ruby.hash_new_capa(178);
+    let hash = ruby.hash_new_capa(179);
     hash.aset("aat_s", ruby.ary_from_iter(genre::aat_s(&record)))?;
+    hash.aset("access_facet", access_facet_builder::build(&record))?;
     hash.aset("action_notes_1display", action_notes_1display)?;
     hash.aset("access_restrictions_note_display", access_notes(&record))?;
     hash.aset("alt_title_246_display", extract_marc!("246abfnp")(&record))?;
