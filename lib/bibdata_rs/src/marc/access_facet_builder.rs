@@ -1,15 +1,18 @@
+use std::sync::LazyLock;
+
+use figgy_marc::FiggyMmsIdCache;
 use itertools::Itertools;
 use marctk::{Field, Record};
 use serde_json::{Value, json};
 
 use crate::marc::{electronic_portfolio::electronic_portfolio_s, figgy::figgy_1display, holdings::holding_location::location_codes, record_facet_mapping::formats, utils::display_format::display_format};
 
-pub fn build(record: &Record) -> Vec<String> {
+pub fn build(record: &Record, cache: Option<&LazyLock<FiggyMmsIdCache>>) -> Vec<String> {
     let mut access_facets = vec![
         electronic_portfolio(record),
         in_library(record),
         marc_indicator(record),
-        digitized_in_figgy(record)
+        digitized_in_figgy(record, cache)
     ].into_iter().flatten().collect_vec();
 
     access_facets.sort_unstable();
@@ -33,7 +36,7 @@ fn in_library(record: &Record) -> Option<String> {
     }
 }
 
-fn digitized_in_figgy(record: &Record) -> Option<String> {
+fn digitized_in_figgy(record: &Record, cache: Option<&LazyLock<FiggyMmsIdCache>>) -> Option<String> {
     match figgy_1display(&record, None, |figgy_items, record| {
         figgy_items
             .iter()
@@ -70,7 +73,26 @@ fn marc_indicator_value(field: &Field) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::collections::HashMap;
+
+use super::*;
+
+    static SMALL_CACHE: LazyLock<FiggyMmsIdCache> = LazyLock::new(|| {
+        HashMap::from([
+            (
+                String::from("9965054633506421"),
+                vec![
+                    json!({"ark":"http://arks.princeton.edu/ark:/88435/dc08613099f","iiif_manifest_url":"https://figgy.princeton.edu/concern/scanned_resources/4abf0d8c-a64a-4422-a3f4-229fd9b3b28d/manifest","label":{"@value":"Stress Analysis of Coil Support Frames for B-3 Machine.","@language":"en"},"portion_note":null,"visibility":{"value":"open","label":"open","definition":"Open to the world. Anyone can view."}}),
+                ],
+            ),
+            (
+                String::from("99100829483506421"),
+                vec![
+                    json!({"ark":"http://arks.princeton.edu/ark:/88435/dc5425km496","iiif_manifest_url":"https://figgy.princeton.edu/concern/scanned_resources/f4930df2-d7be-4997-87fd-ac429a23084a/manifest","label":{"@value":"Самые большие / С. Федорченко ; рисунки Ю Пименова.","@language":"ru"},"portion_note":null,"visibility":{"value":"open","label":"open","definition":"Open to the world. Anyone can view."}}),
+                ],
+            ),
+        ])
+    });
 
     #[test]
     fn it_calculates_the_correct_value() {
@@ -90,7 +112,7 @@ mod tests {
 =954 \\\\$a53443322640006421")
                 .unwrap();
 
-        assert_eq!(build(&record), vec!["In the Library".to_string(), "Online".to_string()])
+        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec!["In the Library".to_string(), "Online".to_string()])
     }
 
     #[test]
@@ -106,7 +128,7 @@ mod tests {
 =954 \\\\$a53443322640006421")
             .unwrap();
 
-        assert_eq!(build(&record), vec![ "Online".to_string()])
+        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "Online".to_string()])
     }
 
     #[test]
@@ -118,7 +140,7 @@ mod tests {
 =852 0\\$beastasian$cpl$hND1053.4$i.K5 1934$822966900120006421")
             .unwrap();
 
-        assert_eq!(build(&record), vec![ "In the Library".to_string()])
+        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "In the Library".to_string()])
     }
 
     #[test]
@@ -130,7 +152,7 @@ mod tests {
 =260 \\ $aCincinnati, Ohio : $bAmerican Drama Institute,$cc1991-")
         .unwrap();
 
-        assert_eq!(build(&record), vec![ "Online".to_string()])
+        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "Online".to_string()])
     }
 
     #[test]
@@ -140,6 +162,6 @@ mod tests {
 =856 \\1$aconnell")
         .unwrap();
 
-        assert_eq!(build(&record), vec![ "Online".to_string()])
+        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "Online".to_string()])
     }
 }
