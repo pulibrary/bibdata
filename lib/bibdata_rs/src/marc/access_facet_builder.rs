@@ -75,8 +75,10 @@ mod tests {
     #[test]
     fn it_calculates_the_correct_value() {
         let record =
-            Record::from_breaker("=LDR 02646nas a2200673 i 4500
-=001 99122306151806421
+            Record::from_breaker("=LDR 02190cdm a2200385 i 4500
+=001 9965054633506421
+=008 911219d19912007ohufr-p-------0---a0eng-c
+=260 \\ $aCincinnati, Ohio : $bAmerican Drama Institute,$cc1991-
 =852 0\\$bmarquand$cstacks$hND1053.4$i.K5 1934$822617214130006421
 =852 0\\$beastasian$cpl$hND1053.4$i.K5 1934$822966900120006421
 =856 \\1$aconnell
@@ -89,5 +91,55 @@ mod tests {
                 .unwrap();
 
         assert_eq!(build(&record), vec!["In the Library".to_string(), "Online".to_string()])
+    }
+
+    #[test]
+    fn it_calculates_the_correct_value_from_location_codes() {
+        let record =
+            Record::from_breaker("=LDR 02646nas a2200673 i 4500
+=001 99122306151806421
+=951 \\\\$aAvailable$kAvailable from 1869 volume: 1 issue: 1.$w2021-07-13 12:24:58$853443322630006421$xhttps://example.com$iSome Note
+=953 \\\\$a53443322630006421$b1990
+=954 \\\\$a53443322630006421
+=951 \\\\$aAvailable$kAvailable from 01/04/1990. Most recent 1 year(s) not available.$nProQuest Central$853443322640006421$xhttps://na07.alma.exlibrisgroup.com/view/uresolver/01PRI_INST/openurl?u.ignore_date_coverage=true&amp;portfolio_pid=53443322640006421&amp;Force_direct=true
+=953 \\\\$a53443322640006421$b1990
+=954 \\\\$a53443322640006421")
+            .unwrap();
+
+        assert_eq!(build(&record), vec![ "Online".to_string()])
+    }
+
+    #[test]
+    fn it_calculates_the_correct_value_from_electronic_portfolio() {
+        let record =
+            Record::from_breaker("=LDR 02646nas a2200673 i 4500
+=001 99122306151806421
+=852 0\\$bmarquand$cstacks$hND1053.4$i.K5 1934$822617214130006421
+=852 0\\$beastasian$cpl$hND1053.4$i.K5 1934$822966900120006421")
+            .unwrap();
+
+        assert_eq!(build(&record), vec![ "In the Library".to_string()])
+    }
+
+    #[test]
+    fn it_calculates_the_correct_value_from_figgy_1display() {
+        let record = 
+            Record::from_breaker("=LDR 02190cdm a2200385 i 4500
+=001 9965054633506421
+=008 911219d19912007ohufr-p-------0---a0eng-c
+=260 \\ $aCincinnati, Ohio : $bAmerican Drama Institute,$cc1991-")
+        .unwrap();
+
+        assert_eq!(build(&record), vec![ "Online".to_string()])
+    }
+
+    #[test]
+    fn it_calculates_the_correct_value_from_marc_indicator() {
+        let record = 
+            Record::from_breaker("=LDR 02190cdm a2200385 i 4500
+=856 \\1$aconnell")
+        .unwrap();
+
+        assert_eq!(build(&record), vec![ "Online".to_string()])
     }
 }
