@@ -2,6 +2,7 @@ use itertools::Itertools;
 use magnus::{RObject, Ruby};
 use marctk::Record;
 
+pub mod access_facet_builder;
 pub mod alma;
 pub mod call_number;
 pub mod cartography;
