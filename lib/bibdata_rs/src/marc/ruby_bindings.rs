@@ -18,6 +18,7 @@ use crate::marc::fixed_field::dates::BeginDate;
 use crate::marc::holdings::partner::partner_holdings;
 use crate::marc::identifier::identifiers_of_all_versions;
 use crate::marc::identifier::map_024_indicators_to_labels;
+use crate::marc::language_facet::language_facet;
 use crate::marc::marcxml_compressor::marcxml_compressed;
 use crate::marc::name_title_browse::name_title_browse_s;
 use crate::marc::note::access_notes;
@@ -126,7 +127,7 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
         .ok()
         .and_then(|date| date.maybe_to_string());
 
-    let hash = ruby.hash_new_capa(179);
+    let hash = ruby.hash_new_capa(180);
     hash.aset("aat_s", ruby.ary_from_iter(genre::aat_s(&record)))?;
     hash.aset("access_facet", access_facet_builder::build(&record, None))?;
     hash.aset("action_notes_1display", action_notes_1display)?;
@@ -402,6 +403,7 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
     hash.aset("issn_display", extract_marc!("022a")(&record))?;
     hash.aset("issuing_body_notes_display", extract_marc!("550a")(&record))?;
     hash.aset("language_display", extract_marc!("5463a")(&record))?;
+    hash.aset("language_facet", language_facet(&record))?;
     hash.aset(
         "language_iana_s",
         language::record_language_for_assistive_tech(&record),

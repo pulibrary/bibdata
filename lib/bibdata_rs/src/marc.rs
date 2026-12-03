@@ -20,6 +20,7 @@ pub mod identifier;
 pub mod indigenous_languages;
 pub mod indigenous_studies;
 pub mod language;
+pub mod language_facet;
 pub mod marcxml_compressor;
 pub mod name_title_browse;
 pub mod note;
