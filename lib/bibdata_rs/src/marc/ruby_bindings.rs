@@ -18,6 +18,7 @@ use crate::marc::fixed_field::dates::BeginDate;
 use crate::marc::holdings::partner::partner_holdings;
 use crate::marc::identifier::identifiers_of_all_versions;
 use crate::marc::identifier::map_024_indicators_to_labels;
+use crate::marc::language_facet::language_facet;
 use crate::marc::marcxml_compressor::marcxml_compressed;
 use crate::marc::name_title_browse::name_title_browse_s;
 use crate::marc::note::access_notes;
@@ -53,10 +54,6 @@ pub fn register_ruby_methods(parent_module: &RModule) -> Result<(), magnus::Erro
     submodule_marc.define_singleton_method(
         "indicates_indigenous_studies?",
         function!(indicates_indigenous_studies, 1),
-    )?;
-    submodule_marc.define_singleton_method(
-        "in_an_indigenous_language?",
-        function!(in_an_indigenous_language, 1),
     )?;
     submodule_marc.define_singleton_method("holding_id", function!(holding_id, 2))?;
     submodule_marc.define_module_function("solr_fields", function!(solr_fields, 1))?;
@@ -126,7 +123,7 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
         .ok()
         .and_then(|date| date.maybe_to_string());
 
-    let hash = ruby.hash_new_capa(179);
+    let hash = ruby.hash_new_capa(180);
     hash.aset("aat_s", ruby.ary_from_iter(genre::aat_s(&record)))?;
     hash.aset("access_facet", access_facet_builder::build(&record, None))?;
     hash.aset("action_notes_1display", action_notes_1display)?;
@@ -402,6 +399,7 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
     hash.aset("issn_display", extract_marc!("022a")(&record))?;
     hash.aset("issuing_body_notes_display", extract_marc!("550a")(&record))?;
     hash.aset("language_display", extract_marc!("5463a")(&record))?;
+    hash.aset("language_facet", language_facet(&record))?;
     hash.aset(
         "language_iana_s",
         language::record_language_for_assistive_tech(&record),
@@ -720,11 +718,6 @@ fn indicates_indigenous_studies(terms: magnus::RArray) -> Result<bool, magnus::E
     Ok(indigenous_studies::indicates_indigenous_studies(
         &terms.to_vec::<String>()?,
     ))
-}
-
-fn in_an_indigenous_language(ruby: &Ruby, record: RObject) -> Result<bool, magnus::Error> {
-    let record = marctk_from_ruby_marc_record(ruby, &record)?;
-    Ok(indigenous_languages::in_an_indigenous_language(&record))
 }
 
 fn index_test_figgy_data_into_redis() {
