@@ -1,5 +1,5 @@
 use itertools::Itertools;
-use jiff::{Timestamp, Zoned, tz::TimeZone};
+use jiff::{Timestamp, ZonedDateTime, tz::TimeZone};
 use marctk::{Record, Subfield};
 use parse_datetime::parse_datetime_at_date;
 
@@ -59,16 +59,19 @@ pub fn cataloged_date(record: &Record) -> Option<String> {
         .next()
 }
 
-fn parse_date(raw: &str) -> Option<Zoned> {
+fn parse_date(raw: &str) -> Option<ZonedDateTime> {
     match raw.find("US/Eastern") {
         Some(timezone_offset) => parse_datetime_at_date(
-            Zoned::new(
+            ZonedDateTime::new(
                 Timestamp::UNIX_EPOCH,
                 TimeZone::get("America/New_York").unwrap(),
             ),
             raw.get(..timezone_offset).unwrap(),
         ),
-        _ => parse_datetime_at_date(Zoned::new(Timestamp::UNIX_EPOCH, TimeZone::UTC), raw),
+        _ => parse_datetime_at_date(
+            ZonedDateTime::new(Timestamp::UNIX_EPOCH, TimeZone::UTC),
+            raw,
+        ),
     }
     .ok()
     .and_then(|parsed| parsed.as_zoned().cloned())
