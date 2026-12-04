@@ -1,6 +1,6 @@
 // This module is responsible for handling embargoed theses
 
-use jiff::{Timestamp, Zoned};
+use jiff::{Timestamp, ZonedDateTime};
 use parse_datetime::parse_datetime;
 
 #[derive(Debug, PartialEq)]
@@ -62,7 +62,7 @@ fn embargo_date(
 fn parsed_embargo_date(
     lift_dates: Option<&Vec<String>>,
     terms_dates: Option<&Vec<String>>,
-) -> Option<Zoned> {
+) -> Option<ZonedDateTime> {
     match raw_embargo_date(lift_dates, terms_dates) {
         Some(date) => parse_datetime(date)
             .ok()

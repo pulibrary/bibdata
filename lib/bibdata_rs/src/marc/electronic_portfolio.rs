@@ -1,5 +1,5 @@
 use itertools::Itertools;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use marctk::{Controlfield, Field, Record, Subfield};
 
 use DateType::*;
@@ -124,7 +124,7 @@ fn dates(record: &Record) -> Vec<Field> {
 
 fn years_since_embargo_start(embargo: Field) -> i16 {
     let default_subfield = Subfield::new("c", "").ok().unwrap();
-    let year = Zoned::now().year();
+    let year = ZonedDateTime::now().year();
     let embargo_length: i16 = embargo
         .first_subfield("c")
         .unwrap_or(&default_subfield)
@@ -292,7 +292,10 @@ mod tests {
     fn it_converts_embargo_length_to_date() {
         let mut field = Field::new("954").ok().unwrap();
         let _ = field.add_subfield("c", "2015");
-        assert_eq!(years_since_embargo_start(field), Zoned::now().year() - 2015);
+        assert_eq!(
+            years_since_embargo_start(field),
+            ZonedDateTime::now().year() - 2015
+        );
     }
 
     #[test]
