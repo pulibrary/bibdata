@@ -529,10 +529,7 @@ rust_multi_value_field 'participant_performer_display'
 rust_multi_value_field 'language_display'
 
 # Languages for the show page
-#    008, 041$a and 041$d
-to_field 'language_name_display' do |record, accumulator|
-  accumulator.replace(language_service.specific_names(record))
-end
+rust_multi_value_field 'language_name_display'
 
 rust_multi_value_field 'language_facet'
 
