@@ -1,3 +1,5 @@
+## Basic proposal 
+
 ```mermaid
 sequenceDiagram
     accTitle: Full Indexing using a clustered data set
@@ -18,7 +20,7 @@ sequenceDiagram
 
 ```
 
-Alternative Process using Reservoir
+## Clusters managed through Reservoir
 
 ```mermaid
 sequenceDiagram
@@ -40,7 +42,7 @@ sequenceDiagram
 
 ```
 
-Another idea: A proxy server in front of solr
+## A proxy server in front of solr
 
 ```mermaid
 sequenceDiagram
@@ -60,7 +62,7 @@ sequenceDiagram
 ```
 
 
-Indexing Pipeline
+## Clustering appended to the current indexing pipeline
 
 ```mermaid
 sequenceDiagram
@@ -81,8 +83,7 @@ sequenceDiagram
 ```
 
 
-
-Yet another idea: all data processing in the same system
+## All data processing in the same system (current preferred option)
 
 For full dump, bibdata would still be responsible for making sure that Alma records are downloaded to the shared mounted disk.  Then...
 
@@ -115,7 +116,7 @@ sequenceDiagram
     CatalogProcess->>Solr: Index Theses, Ephemera, Coins
 ```
 
-For incremental:
+### Same approach managing incremental changes:
 
 ```mermaid
 sequenceDiagram
