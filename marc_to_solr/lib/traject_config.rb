@@ -53,8 +53,6 @@ end
 
 $LOAD_PATH.unshift(File.expand_path('..', __dir__)) # include marc_to_solr directory so local translation_maps can be loaded
 
-language_service = LanguageService.new
-
 id_extractor = Traject::MarcExtractor.new('001', first: true)
 deleted_ids = Concurrent::Set.new
 each_record do |record, context|
@@ -529,10 +527,7 @@ rust_multi_value_field 'participant_performer_display'
 rust_multi_value_field 'language_display'
 
 # Languages for the show page
-#    008, 041$a and 041$d
-to_field 'language_name_display' do |record, accumulator|
-  accumulator.replace(language_service.specific_names(record))
-end
+rust_multi_value_field 'language_name_display'
 
 rust_multi_value_field 'language_facet'
 
