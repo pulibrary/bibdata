@@ -5,19 +5,25 @@ use itertools::Itertools;
 use marctk::{Field, Record};
 use serde_json::{Value, json};
 
-use crate::marc::{electronic_portfolio::electronic_portfolio_s, figgy::figgy_1display, holdings::holding_location::location_codes, record_facet_mapping::formats, utils::display_format::display_format};
+use crate::marc::{
+    electronic_portfolio::electronic_portfolio_s, figgy::figgy_1display,
+    holdings::holding_location::location_codes, record_facet_mapping::formats,
+    utils::display_format::display_format,
+};
 
 pub fn build(record: &Record, cache: Option<&LazyLock<FiggyMmsIdCache>>) -> Vec<String> {
     let mut access_facets = vec![
         electronic_portfolio(record),
         in_library(record),
         marc_indicator(record),
-        digitized_in_figgy(record, cache)
-    ].into_iter().flatten().collect_vec();
+        digitized_in_figgy(record, cache),
+    ]
+    .into_iter()
+    .flatten()
+    .collect_vec();
 
     access_facets.sort_unstable();
     access_facets.dedup();
-
 
     access_facets
 }
@@ -25,18 +31,21 @@ pub fn build(record: &Record, cache: Option<&LazyLock<FiggyMmsIdCache>>) -> Vec<
 fn electronic_portfolio(record: &Record) -> Option<String> {
     match electronic_portfolio_s(record).len() {
         1.. => Some("Online".to_string()),
-        0 => None
+        0 => None,
     }
 }
 
 fn in_library(record: &Record) -> Option<String> {
     match location_codes(&record).len() {
         1.. => Some("In the Library".to_string()),
-        0 => None
+        0 => None,
     }
 }
 
-fn digitized_in_figgy(record: &Record, cache: Option<&LazyLock<FiggyMmsIdCache>>) -> Option<String> {
+fn digitized_in_figgy(
+    record: &Record,
+    cache: Option<&LazyLock<FiggyMmsIdCache>>,
+) -> Option<String> {
     match figgy_1display(&record, cache, |figgy_items, record| {
         figgy_items
             .iter()
@@ -51,31 +60,29 @@ fn digitized_in_figgy(record: &Record, cache: Option<&LazyLock<FiggyMmsIdCache>>
             .collect::<Vec<Value>>()
     }) {
         Some(_value) => Some("Online".to_string()),
-        None => None
+        None => None,
     }
 }
 
 fn marc_indicator(record: &Record) -> Option<String> {
-    match record.extract_fields("856")
-        .next() {
-            Some(field) => marc_indicator_value(field),
-            None => None
-        }
+    match record.extract_fields("856").next() {
+        Some(field) => marc_indicator_value(field),
+        None => None,
+    }
 }
 
 fn marc_indicator_value(field: &Field) -> Option<String> {
     match field.ind2() {
         "0" | "1" | " " => Some("Online".to_string()),
-        _ => None
+        _ => None,
     }
 }
-
 
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
 
-use super::*;
+    use super::*;
 
     static SMALL_CACHE: LazyLock<FiggyMmsIdCache> = LazyLock::new(|| {
         HashMap::from([
@@ -112,7 +119,10 @@ use super::*;
 =954 \\\\$a53443322640006421")
                 .unwrap();
 
-        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec!["In the Library".to_string(), "Online".to_string()])
+        assert_eq!(
+            build(&record, Some(&SMALL_CACHE)),
+            vec!["In the Library".to_string(), "Online".to_string()]
+        )
     }
 
     #[test]
@@ -128,40 +138,55 @@ use super::*;
 =954 \\\\$a53443322640006421")
             .unwrap();
 
-        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "Online".to_string()])
+        assert_eq!(
+            build(&record, Some(&SMALL_CACHE)),
+            vec!["Online".to_string()]
+        )
     }
 
     #[test]
     fn it_calculates_the_correct_value_from_electronic_portfolio() {
-        let record =
-            Record::from_breaker("=LDR 02646nas a2200673 i 4500
+        let record = Record::from_breaker(
+            "=LDR 02646nas a2200673 i 4500
 =001 99122306151806421
 =852 0\\$bmarquand$cstacks$hND1053.4$i.K5 1934$822617214130006421
-=852 0\\$beastasian$cpl$hND1053.4$i.K5 1934$822966900120006421")
-            .unwrap();
+=852 0\\$beastasian$cpl$hND1053.4$i.K5 1934$822966900120006421",
+        )
+        .unwrap();
 
-        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "In the Library".to_string()])
+        assert_eq!(
+            build(&record, Some(&SMALL_CACHE)),
+            vec!["In the Library".to_string()]
+        )
     }
 
     #[test]
     fn it_calculates_the_correct_value_from_figgy_1display() {
-        let record = 
-            Record::from_breaker("=LDR 02190cdm a2200385 i 4500
+        let record = Record::from_breaker(
+            "=LDR 02190cdm a2200385 i 4500
 =001 9965054633506421
 =008 911219d19912007ohufr-p-------0---a0eng-c
-=260 \\ $aCincinnati, Ohio : $bAmerican Drama Institute,$cc1991-")
+=260 \\ $aCincinnati, Ohio : $bAmerican Drama Institute,$cc1991-",
+        )
         .unwrap();
 
-        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "Online".to_string()])
+        assert_eq!(
+            build(&record, Some(&SMALL_CACHE)),
+            vec!["Online".to_string()]
+        )
     }
 
     #[test]
     fn it_calculates_the_correct_value_from_marc_indicator() {
-        let record = 
-            Record::from_breaker("=LDR 02190cdm a2200385 i 4500
-=856 \\1$aconnell")
+        let record = Record::from_breaker(
+            "=LDR 02190cdm a2200385 i 4500
+=856 \\1$aconnell",
+        )
         .unwrap();
 
-        assert_eq!(build(&record, Some(&SMALL_CACHE)), vec![ "Online".to_string()])
+        assert_eq!(
+            build(&record, Some(&SMALL_CACHE)),
+            vec!["Online".to_string()]
+        )
     }
 }
