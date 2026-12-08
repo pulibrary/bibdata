@@ -37,10 +37,6 @@ rb-sys-test-helpers = "0.3.0"
 pretty_assertions = "1.4.1"
 
 [[bench]]
-name = "dataspace_bench"
-harness = false
-
-[[bench]]
 name = "languages_bench"
 harness = false
 

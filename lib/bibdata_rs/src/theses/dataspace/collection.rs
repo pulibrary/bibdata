@@ -12,7 +12,6 @@ use std::{
 use crate::theses::{
     config,
     dataspace::{community, document::DataspaceDocument},
-    temp_theses_cache_path,
 };
 use crate::{solr::SolrDocument, theses::errors::ThesesError};
 use anyhow::{Result, anyhow};
@@ -109,9 +108,10 @@ pub fn collections_as_solr(
     server: String,
     community_handle: String,
     rest_limit: u32,
+    theses_cache_path: String,
 ) -> Result<(), magnus::Error> {
     let _ = env_logger::try_init();
-    let writer = buf_writer(temp_theses_cache_path()).map_err(|err| err.to_magnus(ruby))?;
+    let writer = buf_writer(theses_cache_path).map_err(|err| err.to_magnus(ruby))?;
     let threadsafe_writer = Arc::new(Mutex::new(writer));
     let first = true;
 
@@ -426,8 +426,14 @@ mod tests {
         let ruby = unsafe { Ruby::get_unchecked() };
 
         assert!(
-            collections_as_solr(&ruby, server.url(), "88435/dsp019c67wm88m".to_owned(), 100)
-                .is_err()
+            collections_as_solr(
+                &ruby,
+                server.url(),
+                "88435/dsp019c67wm88m".to_owned(),
+                100,
+                String::from("my-path")
+            )
+            .is_err()
         );
         mock_bad_response.assert();
     }
