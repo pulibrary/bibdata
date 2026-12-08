@@ -53,8 +53,6 @@ end
 
 $LOAD_PATH.unshift(File.expand_path('..', __dir__)) # include marc_to_solr directory so local translation_maps can be loaded
 
-language_service = LanguageService.new
-
 id_extractor = Traject::MarcExtractor.new('001', first: true)
 deleted_ids = Concurrent::Set.new
 each_record do |record, context|
