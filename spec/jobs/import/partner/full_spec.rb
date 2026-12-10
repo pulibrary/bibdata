@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Import::Partner::Full do
   include_context 'scsb_partner_updates_full'
+
   around do |example|
     Sidekiq::Testing.inline! do
       example.run

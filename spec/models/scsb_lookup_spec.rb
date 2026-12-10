@@ -10,7 +10,7 @@ RSpec.describe ScsbLookup do
           headers: {
             'Accept' => 'application/json',
             'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
-            'Api-Key' => 'TESTME',
+            'Api_Key' => 'TESTME',
             'Content-Type' => 'application/json'
           }
         )
@@ -34,7 +34,7 @@ RSpec.describe ScsbLookup do
           headers: {
             'Accept' => 'application/json',
             'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
-            'Api-Key' => 'TESTME',
+            'Api_Key' => 'TESTME',
             'Content-Type' => 'application/json'
           }
         )
