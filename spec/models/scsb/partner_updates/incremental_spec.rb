@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Scsb::PartnerUpdates::Incremental, :sidekiq, type: :model do
   include_context 'scsb_partner_updates_incremental'
+
   let(:partner_incremental_update) { described_class.new(dump:, dump_file_type: :recap_records, timestamp:) }
 
   it 'can be instantiated' do
