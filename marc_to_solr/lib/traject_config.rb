@@ -398,15 +398,11 @@ rust_multi_value_field 'geo_related_record_display'
 # example: there are 3 bibs attached to one item. Bib1 has the holding and item attached.
 # Bib1 has 774 fields for Bib2 and Bib3.
 # Bib2 and Bib3 have a 773 field linking to Bib1.
-to_field 'contained_in_s' do |record, accumulator|
-  valid_linked_fields(record, '773', accumulator)
-end
+rust_multi_value_field 'contained_in_s'
 
 # Related record(s):
 #    3500 BBID774W
-to_field 'related_record_s' do |record, accumulator|
-  valid_linked_fields(record, '774', accumulator)
-end
+rust_multi_value_field 'related_record_s'
 
 # Link to BIB of other edition
 rust_multi_value_field 'other_editions_s'

@@ -3,7 +3,6 @@ require 'uri'
 require_relative 'electronic_access_link'
 require_relative 'electronic_access_link_factory'
 require_relative 'hierarchical_heading'
-require_relative 'linked_fields_extractor'
 require_relative 'orangelight_url_builder'
 require_relative 'process_holdings_helpers'
 
@@ -359,8 +358,4 @@ end
 
 def any_thesaurus_match?(field, thesauri)
   field.any? { |subfield| subfield.code == '2' && thesauri.include?(subfield.value) }
-end
-
-def valid_linked_fields(record, field_tag, accumulator)
-  accumulator.concat LinkedFieldsExtractor.new(record, field_tag).mms_ids
 end
