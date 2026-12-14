@@ -7,7 +7,7 @@ RSpec.describe ScsbFullRecordsRequest do
 
   before do
     stub_request(:get, "#{scsb_url}/dataDump/exportDataDump?collectionGroupIds=1,2,5,6&emailToAddress=test@princeton.edu&fetchType=10&imsDepositoryCodes=RECAP&institutionCodes=CUL&outputFormat=0&requestingInstitutionCode=PUL&transmissionType=0")
-      .with(headers: { Accept: '*/*', 'Api-Key': 'TESTME' })
+      .with(headers: { Accept: '*/*', 'Api_Key' => 'TESTME' })
       .to_return(status: 200, body: 'Export process has started and we will send an email notification upon completion', headers: {})
   end
 
@@ -33,7 +33,7 @@ RSpec.describe ScsbFullRecordsRequest do
     context 'requesting Harvard items' do
       before do
         stub_request(:get, "#{scsb_url}/dataDump/exportDataDump?collectionGroupIds=1,2,5,6&emailToAddress=test@princeton.edu&fetchType=10&imsDepositoryCodes=RECAP,HD&institutionCodes=HL&outputFormat=0&requestingInstitutionCode=PUL&transmissionType=0")
-          .with(headers: { Accept: '*/*', 'Api-Key': 'TESTME' })
+          .with(headers: { Accept: '*/*', 'Api_Key' => 'TESTME' })
           .to_return(status: 200, body: 'Export process has started and we will send an email notification upon completion', headers: {})
       end
 
