@@ -1504,9 +1504,9 @@ dependencies = [
 
 [[package]]
 name = "marctk"
-version = "0.7.0"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "273fa667377d418edd3b45067f73038d4db42ff932e27f5e87ba6f33d883394f"
+checksum = "f3253e2a57a42786ab398d88ee39eb97133f5d52b0576b79bc8134d3090435b0"
 dependencies = [
  "getopts",
  "xml-rs",
