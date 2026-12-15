@@ -1,5 +1,7 @@
 class PatronController < ApplicationController
-  before_action :protect
+  include ApplicationHelper
+
+  before_action :get_current_user!, :protect
 
   attr_accessor :patron_id
 
@@ -71,7 +73,7 @@ class PatronController < ApplicationController
     def protect
       Rails.logger.info("Incoming patron request: IP is #{request.remote_ip}, User signed in is #{user_signed_in?}")
       if user_signed_in?
-        deny_access unless current_user.catalog_admin?
+        deny_access unless @current_user.catalog_admin?
       else
         ips = Rails.application.config.ip_allowlist
         Rails.logger.info("Is IP address excluded from the allow list?: #{ips.exclude?(request.remote_ip)}")

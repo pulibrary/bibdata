@@ -2,7 +2,6 @@ require 'sidekiq/pro/web'
 Rails.application.routes.draw do
   mount Flipflop::Engine => '/features'
   mount HealthMonitor::Engine, at: '/'
-  devise_for :users, controllers: { omniauth_callbacks: 'users/omniauth_callbacks', sessions: 'users/sessions' }
   resources :dump_files, only: [:show]
   resources :events, only: %i[show index destroy]
   resources :dumps, only: [:show]
@@ -15,6 +14,8 @@ Rails.application.routes.draw do
     get 'digital_locations', to: 'delivery_locations#digital_locations'
   end
 
+  get 'auth/cas/callback', to: 'omniauth_callbacks#cas'
+  get 'logout', to: 'logout#logout'
   get '/bibliographic', to: 'bibliographic#index', defaults: { format: :txt }
   get '/bibliographic/:bib_id/availability', to: 'bibliographic#availability'
   get '/bibliographic/availability', to: 'bibliographic#availability_many'
@@ -30,7 +31,7 @@ Rails.application.routes.draw do
                             constraints: { patron_id: %r{[^/]+} }
 
   require 'sidekiq/web'
-  authenticate :user, lambda(&:catalog_admin?) do
+  constraints -> (request) { lambda(&:catalog_admin?) } do
     mount Sidekiq::Web => '/sidekiq'
   end
 end

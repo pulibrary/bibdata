@@ -3,7 +3,6 @@ FactoryBot.define do
     sequence(:username) { "username#{srand}" }
     sequence(:email) { "email-#{srand}@princeton.edu" }
     provider { 'cas' }
-    password { 'foobarfoo' }
     uid(&:username)
 
     factory :admin do

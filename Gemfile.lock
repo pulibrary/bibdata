@@ -105,7 +105,6 @@ GEM
     axe-core-rspec (4.14.0)
       axe-core-api (= 4.14.0)
     base64 (0.3.0)
-    bcrypt (3.1.22)
     bcrypt_pbkdf (1.1.2)
     benchmark-malloc (0.2.0)
     benchmark-perf (0.6.0)
@@ -154,12 +153,6 @@ GEM
     crass (1.0.8)
     csv (3.3.7)
     date (3.6.0)
-    devise (5.0.4)
-      bcrypt (~> 3.0)
-      orm_adapter (~> 0.1)
-      railties (>= 7.0)
-      responders
-      warden (~> 1.2.3)
     diff-lcs (1.6.2)
     domain_name (0.7.20261117)
     dot-properties (0.1.4)
@@ -565,7 +558,6 @@ GEM
       opentelemetry-semantic_conventions
     opentelemetry-semantic_conventions (1.45.0)
       opentelemetry-api (~> 1.0)
-    orm_adapter (0.5.0)
     ostruct (0.6.3)
     parallel (2.3.0)
     parser (3.3.14.0)
@@ -809,8 +801,6 @@ GEM
     uri (1.1.2)
     useragent (0.16.11)
     vernier (1.12.0)
-    warden (1.2.9)
-      rack (>= 2.0.9)
     webmock (3.36.0)
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
@@ -861,7 +851,6 @@ DEPENDENCIES
   change_the_subject_rs!
   connection_pool
   coveralls_reborn
-  devise
   dotenv-rails
   ed25519
   factory_bot_rails
@@ -888,6 +877,7 @@ DEPENDENCIES
   net-pop
   net-sftp
   net-smtp
+  omniauth
   omniauth-cas
   omniauth-rails_csrf_protection
   open3

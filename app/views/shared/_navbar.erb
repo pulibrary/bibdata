@@ -16,13 +16,13 @@
         <li class="nav-item <%= 'active' if params[:controller] == 'libraries' %>">
             <%= link_to 'Libraries', main_app.libraries_path, class: 'nav-link' %>
         </li>
-        <% if current_user %>
+        <% if @current_user %>
         <li>
-          <%= button_to 'Logout', main_app.destroy_user_session_path, :method => :delete, class: 'nav-link' %>
+          <%= button_to 'Logout', main_app.logout_path, :method => :delete, class: 'nav-link' %>
         </li>
         <% else %>
         <li>
-          <%= button_to 'Login', main_app.user_cas_omniauth_authorize_path, method: :post, class: 'nav-link' %>
+          <%= button_to 'Login', auth_cas_callback_path, method: :post, class: 'nav-link' %>
         </li>
         <% end %>
       </ul>

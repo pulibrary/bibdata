@@ -24,10 +24,10 @@ RSpec.describe User, type: :model do
   end
 
   describe '.from_cas' do
-    let(:access_token) { OmniAuth::AuthHash.new(provider:, uid:) }
+    let(:omniauth_hash) { OmniAuth::AuthHash.new(provider:, uid:) }
 
     it 'finds or creates user in the database' do
-      expect { described_class.from_cas(access_token) }.to change(described_class, :count).by(1)
+      expect { described_class.from_cas(omniauth_hash) }.to change(described_class, :count).by(1)
     end
   end
 end

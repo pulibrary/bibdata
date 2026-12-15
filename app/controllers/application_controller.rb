@@ -4,6 +4,8 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
   include ApplicationHelper
 
+  before_action :get_current_user!
+
   def after_sign_out_path_for(_resource_or_scope)
     request.referer
   end
@@ -30,7 +32,7 @@ class ApplicationController < ActionController::Base
   private
 
     def verify_admin!
-      authenticate_user!
-      head :forbidden unless current_user.catalog_admin?
+      get_current_user!
+      head :forbidden unless @current_user.catalog_admin?
     end
 end

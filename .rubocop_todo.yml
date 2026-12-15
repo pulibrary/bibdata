@@ -180,7 +180,6 @@ Performance/InefficientHashSearch:
 Performance/MapCompact:
   Exclude:
     - 'marc_to_solr/lib/embargo_date_extractor.rb'
-    - 'marc_to_solr/lib/language_service.rb'
     - 'marc_to_solr/lib/princeton_marc.rb'
     - 'marc_to_solr/lib/process_holdings_helpers.rb'
     - 'marc_to_solr/lib/traject_config.rb'
@@ -216,7 +215,6 @@ RSpec/BeforeAfterAll:
     - 'spec/marc_to_solr/lib/config_spec.rb'
     - 'spec/marc_to_solr/lib/geo_spec.rb'
     - 'spec/marc_to_solr/lib/princeton_marc_spec.rb'
-    - 'spec/system/devise_spec.rb'
 
 # Offense count: 84
 # Configuration parameters: Prefixes.
@@ -502,8 +500,6 @@ Style/ClassAndModuleChildren:
     - 'app/adapters/alma_adapter.rb'
     - 'app/adapters/alma_adapter/execute.rb'
     - 'app/adapters/alma_adapter/status.rb'
-    - 'app/controllers/users/omniauth_callbacks_controller.rb'
-    - 'app/controllers/users/sessions_controller.rb'
     - 'app/services/alma/indexer/dump_file_indexer.rb'
     - 'marc_to_solr/lib/pul_solr_json_writer.rb'
     - 'marc_to_solr/lib/uri_ark.rb'
@@ -656,12 +652,6 @@ Style/MixinUsage:
 Style/MultilineBlockChain:
   Exclude:
     - 'app/models/electronic_location.rb'
-
-# Offense count: 1
-# This cop supports safe auto-correction (--auto-correct).
-Style/MultilineIfModifier:
-  Exclude:
-    - 'app/controllers/users/omniauth_callbacks_controller.rb'
 
 # Offense count: 42
 # This cop supports safe auto-correction (--auto-correct).

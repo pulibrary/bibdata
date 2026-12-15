@@ -26,19 +26,28 @@ RSpec.describe PatronController, type: :controller do
     it 'does not allow non-admin users to access patron info' do
       stub_patron
       user = create(:user)
-      allow(request.env['warden']).to receive(:authenticate!) { user }
       allow(controller).to receive(:current_user) { user }
       get :patron_info, params: { patron_id: 'bbird', format: :json }
       expect(response).to have_http_status(:forbidden)
     end
 
-    it 'allows authenticated admin users to access patron info' do
-      stub_patron
-      user = create(:admin)
-      allow(request.env['warden']).to receive(:authenticate!) { user }
-      allow(controller).to receive(:current_user) { user }
-      get :patron_info, params: { patron_id: 'bbird', format: :json }
-      expect(response).to have_http_status(:ok)
+    context 'with an admin user' do
+      let(:admin_user) { FactoryBot.create(:admin)}
+      before do
+        OmniAuth.config.mock_auth[:cas] = OmniAuth::AuthHash.new({
+          uid: admin_user.uid,
+          username: admin_user.username,
+          email: admin_user.username,
+          provider: admin_user.provider
+        })
+      end
+
+      it 'allows authenticated admin users to access patron info' do
+        stub_patron
+        allow(controller).to receive(:current_user) { admin_user }
+        get :patron_info, params: { patron_id: 'bbird', format: :json }
+        expect(response).to have_http_status(:ok)
+      end
     end
   end
 
@@ -48,7 +57,6 @@ RSpec.describe PatronController, type: :controller do
     before do
       stub_patron(patron_identifier)
       user = create(:admin)
-      allow(request.env['warden']).to receive(:authenticate!) { user }
       allow(controller).to receive(:current_user) { user }
     end
 
@@ -172,7 +180,6 @@ RSpec.describe PatronController, type: :controller do
                    headers: { 'Content-Type' => 'application/json' },
                    body: stub_alma_per_second_threshold)
       user = create(:admin)
-      allow(request.env['warden']).to receive(:authenticate!) { user }
       allow(controller).to receive(:current_user) { user }
 
       get :patron_info, params: { patron_id: 'bbird', format: :json }
