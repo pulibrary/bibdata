@@ -3,6 +3,7 @@ use marctk::{Field, Record};
 use crate::{
     data_pipeline::pipe,
     marc::{
+        control_field::control_number::ControlNumber,
         extract_values::ExtractValues,
         string_normalize::{maybe_not_empty, trim_punctuation},
         variable_length_field::{extract_marc, join_subfields_by_code},
@@ -67,6 +68,32 @@ pub fn data_source_display(record: &Record) -> Vec<String> {
     extract_marc!("786at")(record)
         .into_iter()
         .map(|s| trim_punctuation(&s))
+        .collect()
+}
+
+/// Alma MMS IDs of the records that this record is contained in (from 773$w).
+/// For example, in a bound-with, the 773 links to the record that holds the
+/// holding and item information.
+pub fn contained_in_s(record: &Record) -> Vec<&str> {
+    linked_mms_ids(record, "773")
+}
+
+/// Alma MMS IDs of the records that are contained in this record (from 774$w).
+/// For example, in a bound-with, the host record has 774s linking to each of
+/// the constituent records.
+pub fn related_record_s(record: &Record) -> Vec<&str> {
+    linked_mms_ids(record, "774")
+}
+
+/// Extract valid Alma MMS IDs from the first $w of each field with the given tag,
+/// removing any (NjP) prefix
+fn linked_mms_ids<'a>(record: &'a Record, tag: &str) -> Vec<&'a str> {
+    record
+        .get_fields(tag)
+        .iter()
+        .filter_map(|field| field.first_subfield("w"))
+        .map(|subfield| subfield.content().trim_prefix("(NjP)"))
+        .filter(|value| matches!(ControlNumber::from(*value), ControlNumber::Alma(_)))
         .collect()
 }
 
@@ -280,5 +307,97 @@ mod tests {
     fn data_source_display_trims_punctuation() {
         let record = Record::from_breaker("=786 00$aSource : $tVolume One.").unwrap();
         assert_eq!(data_source_display(&record), vec!["Source : Volume One"]);
+    }
+
+    #[test]
+    fn contained_in_s_indexes_a_valid_773w() {
+        let record = Record::from_breaker("=773 0\\$tParent title$w9923506421").unwrap();
+        assert_eq!(contained_in_s(&record), vec!["9923506421"]);
+    }
+
+    #[test]
+    fn contained_in_s_removes_the_njp_prefix() {
+        let record = Record::from_breaker("=773 0\\$w(NjP)9923506421").unwrap();
+        assert_eq!(contained_in_s(&record), vec!["9923506421"]);
+    }
+
+    #[test]
+    fn contained_in_s_ignores_non_mms_ids() {
+        let record = Record::from_breaker("=773 0\\$w(OCoLC)15390917").unwrap();
+        assert!(contained_in_s(&record).is_empty());
+    }
+
+    #[test]
+    fn contained_in_s_ignores_mms_ids_with_the_wrong_prefix() {
+        let record = Record::from_breaker("=773 0\\$w(OCoLC)9923506421").unwrap();
+        assert!(contained_in_s(&record).is_empty());
+    }
+
+    #[test]
+    fn contained_in_s_ignores_773_without_w() {
+        let record = Record::from_breaker("=773 0\\$tParent title").unwrap();
+        assert!(contained_in_s(&record).is_empty());
+    }
+
+    #[test]
+    fn contained_in_s_only_considers_the_first_w() {
+        let record = Record::from_breaker("=773 0\\$w(OCoLC)15390917$w9923506421").unwrap();
+        assert!(contained_in_s(&record).is_empty());
+    }
+
+    #[test]
+    fn contained_in_s_indexes_multiple_773s() {
+        let record = Record::from_breaker(
+            "=773 0\\$w9923506421
+=773 0\\$w(NjP)99125489925606421",
+        )
+        .unwrap();
+        assert_eq!(
+            contained_in_s(&record),
+            vec!["9923506421", "99125489925606421"]
+        );
+    }
+
+    #[test]
+    fn contained_in_s_ignores_774() {
+        let record = Record::from_breaker("=774 0\\$w9923506421").unwrap();
+        assert!(contained_in_s(&record).is_empty());
+    }
+
+    #[test]
+    fn related_record_s_indexes_a_valid_774w() {
+        let record = Record::from_breaker("=774 0\\$tConstituent title$w9934701963506421").unwrap();
+        assert_eq!(related_record_s(&record), vec!["9934701963506421"]);
+    }
+
+    #[test]
+    fn related_record_s_removes_the_njp_prefix() {
+        let record = Record::from_breaker("=774 0\\$w(NjP)9934701963506421").unwrap();
+        assert_eq!(related_record_s(&record), vec!["9934701963506421"]);
+    }
+
+    #[test]
+    fn related_record_s_ignores_non_mms_ids() {
+        let record = Record::from_breaker("=774 0\\$w(OCoLC)15390917").unwrap();
+        assert!(related_record_s(&record).is_empty());
+    }
+
+    #[test]
+    fn related_record_s_indexes_multiple_774s() {
+        let record = Record::from_breaker(
+            "=774 0\\$w9923506421
+=774 0\\$w(NjP)99125489925606421",
+        )
+        .unwrap();
+        assert_eq!(
+            related_record_s(&record),
+            vec!["9923506421", "99125489925606421"]
+        );
+    }
+
+    #[test]
+    fn related_record_s_ignores_773() {
+        let record = Record::from_breaker("=773 0\\$w9923506421").unwrap();
+        assert!(related_record_s(&record).is_empty());
     }
 }

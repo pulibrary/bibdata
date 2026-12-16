@@ -124,7 +124,7 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
         .ok()
         .and_then(|date| date.maybe_to_string());
 
-    let hash = ruby.hash_new_capa(181);
+    let hash = ruby.hash_new_capa(183);
     hash.aset("aat_s", ruby.ary_from_iter(genre::aat_s(&record)))?;
     hash.aset("access_facet", access_facet_builder::build(&record, None))?;
     hash.aset("action_notes_1display", action_notes_1display)?;
@@ -188,6 +188,10 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
         ruby.ary_from_iter(title::contains_titles_index(&record)),
     )?;
     hash.aset("content_title_index", extract_marc!("505t")(&record))?;
+    hash.aset(
+        "contained_in_s",
+        crate::marc::linking_entry::contained_in_s(&record),
+    )?;
     hash.aset("contents_display", contents::table_of_contents(&record))?;
     hash.aset("coverage_display", coverage_display(&record))?;
     hash.aset(
@@ -580,6 +584,10 @@ fn solr_fields(ruby: &Ruby, record: magnus::RObject) -> Result<RHash, magnus::Er
     )?;
     hash.aset("rbgenr_s", ruby.ary_from_iter(genre::rbgenr_s(&record)))?;
     hash.aset("recap_notes_display", recap_partner_notes(&record))?;
+    hash.aset(
+        "related_record_s",
+        crate::marc::linking_entry::related_record_s(&record),
+    )?;
     hash.aset(
         "related_record_info_display",
         extract_marc!("776i")(&record),
