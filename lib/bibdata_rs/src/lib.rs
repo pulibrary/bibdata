@@ -2,7 +2,6 @@ use ephemera::ephemera_folder;
 use magnus::{Error, Ruby, function, prelude::*};
 use solr::index;
 use theses::dataspace::collection;
-use theses::legacy_dataspace::collection as legacy_collection;
 
 mod data_pipeline;
 mod ephemera;
@@ -30,11 +29,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         .define_singleton_method("index_string", function!(index::index_string, 2))?;
     submodule_theses.define_singleton_method(
         "all_documents_as_solr",
-        function!(collection::collections_as_solr, 3),
-    )?;
-    submodule_theses.define_singleton_method(
-        "all_legacy_documents_as_solr",
-        function!(legacy_collection::legacy_collections_as_solr, 3),
+        function!(collection::collections_as_solr, 4),
     )?;
     submodule_languages
         .define_singleton_method("code_to_name", function!(languages::language_name_owned, 1))?;

@@ -18,8 +18,8 @@ Frequency of updates: once per day
 
 SCSB ids start with 'SCSB'
 
-## Source: DSpace
-About 68,800 senior theses pulled from the [Dataspace repository](http://dataspace.princeton.edu/jspui/handle/88435/dsp019c67wm88m)
+## Source: Thesis Central
+About 68,800 senior theses pulled from [Thesis Central](https://theses-dissertations.princeton.edu)
 
 Frequency of updates: Once per year. The Mudd Manuscript Library - Collections Cordinator will contact the Orangelight tech liaison and request the senior theses to be loaded into the catalog.
 
